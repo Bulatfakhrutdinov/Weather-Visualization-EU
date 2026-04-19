@@ -14,31 +14,46 @@ document.addEventListener('DOMContentLoaded', function() {
     const y = d3.scaleLinear()
         .range([height - margin.bottom, margin.top]);
 
+    const sliderEl = document.getElementById("histogram-year-slider");
+    const displayEl = document.getElementById("histogram-year-display");
+
     // Загрузка данных
     d3.json("hist_data.json").then(data => {
         if (!data) {
             throw new Error("No data loaded");
         }
 
-        const years = Object.keys(data).sort();
-        const select = d3.select("#histogram-year-select");
+        const years = Object.keys(data)
+            .map(Number)
+            .filter(y => !isNaN(y))
+            .sort((a, b) => a - b);
 
-        // Заполняем выбор года
-        select.selectAll("option")
-            .data(years)
-            .enter()
-            .append("option")
-            .attr("value", d => d)
-            .text(d => d);
-
-        // Первая отрисовка
-        if (years.length > 0) {
-            updateChart(data[years[0]]);
+        if (years.length === 0) {
+            throw new Error("No years in dataset");
         }
 
-        // Обработчик изменения года
-        select.on("change", function() {
-            updateChart(data[this.value]);
+        // Настраиваем slider под диапазон данных
+        sliderEl.min = years[0];
+        sliderEl.max = years[years.length - 1];
+        sliderEl.step = 1;
+
+        // Если текущее значение слайдера вне диапазона — ставим на max
+        let currentYear = Number(sliderEl.value);
+        if (isNaN(currentYear) || currentYear < years[0] || currentYear > years[years.length - 1]) {
+            currentYear = years[years.length - 1];
+            sliderEl.value = String(currentYear);
+        }
+
+        displayEl.textContent = String(currentYear);
+
+        // Первая отрисовка
+        updateChart(data[String(currentYear)]);
+
+        // Обработчик движения ползунка
+        sliderEl.addEventListener("input", function() {
+            const year = String(this.value);
+            displayEl.textContent = year;
+            updateChart(data[year]);
         });
 
     }).catch(error => {

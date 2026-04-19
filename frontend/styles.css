@@ -98,11 +98,11 @@ h2 {
     justify-content: center;
 }
 
+
 .input-group {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 1rem;
+    gap: 10px;
 }
 
 .input-group label {
@@ -144,11 +144,9 @@ button:hover {
     position: relative;
     width: 100%;
     aspect-ratio: 1000 / 542;
-    margin: 0 auto;
     background-color: #a4cbe6;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 0 12px rgba(0, 0, 0, 0.2);
 }
 
 .heatmap-image {
@@ -286,4 +284,119 @@ svg {
 #minmaxTemperatureChart {
     display: block;
     margin: 0 auto;
+}
+
+
+.heatmap-diff-wrapper {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* расстояние между легендой и картой */
+}
+
+#heatmap-diff-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1000 / 542; /* ВОЗВРАЩАЕМ ВЫСОТУ КАРТЫ */
+    background-color: #a4cbe6;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.2);
+    margin: 0 auto;
+}
+
+.diff-legend-on-map {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 9999;
+    background: transparent;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 320px; /* Можно чуть увеличить ширину, чтобы цифры не теснились */
+    pointer-events: none;
+}
+
+.diff-color-scale{
+  min-width: 260px;
+  max-width: 420px;
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+
+:root {
+    --control-height: 50px; /* Увеличиваем высоту всей строки до 50px */
+}
+
+.heatmap-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+/* Приводим инпуты и кнопку к новой высоте */
+.heatmap-controls input,
+.heatmap-controls button {
+    height: 40px !important;
+    box-sizing: border-box;
+    font-size: 16px;
+    margin: 0;
+}
+
+/* Контейнер легенды — теперь это строгая рамка 50px */
+.diff-legend-wrap {
+    position: relative;
+    height: var(--control-height);
+    width: 350px;            /* Сделаем её пошире */
+    border: 1px solid #aaa;  /* Четкая рамка */
+    border-radius: 4px;
+    background: white;
+    overflow: hidden;        /* ОБРЕЗАЕМ всё лишнее по краям */
+    padding: 0;
+    margin: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#heatmap-diff-legend {
+    width: 100%;
+    height: 45px; /* Увеличиваем высоту картинки, чтобы крупным цифрам хватило места */
+    display: block;
+    object-fit: fill;
+}
+
+.legend-label {
+    margin-top: 10px;
+    font-size: 20px;    /* Крупный текст */
+    font-weight: bold;
+    color: #2c3e50;
+    white-space: nowrap;
+    /* Тень под текстом, чтобы его было видно на любом фоне карты */
+    text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;
+}
+
+.diff-legend-on-map span {
+    line-height: 1;
+}
+
+/* 5. Чистим старые стили контролов (чтобы инпуты и кнопка стояли ровно) */
+.controls.heatmap-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+input[type="number"],
+#diff-update-btn {
+    height: 38px;
+    box-sizing: border-box;
 }

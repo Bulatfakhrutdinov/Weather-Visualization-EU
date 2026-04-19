@@ -7,6 +7,15 @@ class TemperatureDataProcessor:
     def __init__(self, database_url="sqlite:///data/weather_eu.db"):
         self.engine = create_engine(database_url)
 
+        csv_path = "data/country-and-continent-codes-list-csv.csv"
+        df = pd.read_csv(csv_path)
+
+        # Two_Letter_Country_Code -> Country_Name
+        self.country_code_to_name = {
+            str(row["Two_Letter_Country_Code"]).strip(): str(row["Country_Name"]).strip().split(',')[0]
+            for _, row in df.iterrows()
+        }
+
     def get_mean_temperature_by_year(self, start_year, end_year, country=None):
         """
         Calculate mean annual temperature for Europe or specific country

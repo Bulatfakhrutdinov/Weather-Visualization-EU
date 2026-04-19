@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .attr('stroke', 'red')
         .attr('stroke-width', 2);
 
-    document.getElementById('minmax-load-btn').addEventListener('click', async () => {
+    async function loadMinMax() {
         const month = document.getElementById('minmax-month').value;
         const startYear = +document.getElementById('minmax-start-year').value;
         const endYear = +document.getElementById('minmax-end-year').value;
@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = res.data;
 
             if (!Array.isArray(data) || data.length === 0) {
-                alert('Нет данных для выбранного диапазона.');
+                alert('There is no data available for this period.');
                 minPath.attr('d', null);
                 maxPath.attr('d', null);
                 return;
@@ -84,5 +84,10 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Error:', err);
             alert('Error.');
         }
-    });
+    }
+
+document.getElementById('minmax-load-btn').addEventListener('click', loadMinMax);
+
+// <-- ВАЖНО: загрузка при старте страницы
+loadMinMax();
 });

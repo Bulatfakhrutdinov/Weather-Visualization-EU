@@ -24,6 +24,32 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('update-country-btn').addEventListener('click', updateCountryTemperatureChart);
 });
 
+
+function showNoDataMessage(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    const wrapper = canvas.parentElement;
+
+    const old = wrapper.querySelector('.no-data-msg');
+    if (old) old.remove();
+
+    canvas.style.display = 'none';
+
+    const div = document.createElement('div');
+    div.className = 'no-data-msg error-msg';
+    div.textContent = 'There is no data available for this period.';
+    wrapper.appendChild(div);
+}
+
+function clearNoDataMessage(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    const wrapper = canvas.parentElement;
+
+    const old = wrapper.querySelector('.no-data-msg');
+    if (old) old.remove();
+
+    canvas.style.display = 'block';
+}
+
 // Tab functionality
 function setupTabs() {
     const tabBtns = document.querySelectorAll('.tab-btn');
@@ -45,23 +71,25 @@ function setupTabs() {
 
 // Load countries for dropdown
 function loadCountries() {
-    axios.get(`${API_URL}/api/countries`)
-        .then(response => {
-            const select = document.getElementById('country-select');
-            select.innerHTML = '';
-            
-            // Add default option
-            const defaultOption = document.createElement('option');
-            defaultOption.value = '';
-            defaultOption.textContent = 'Select a country';
-            select.appendChild(defaultOption);
-            
-            // Add countries
-            response.data.forEach(country => {
-                const option = document.createElement('option');
-                option.value = country;
-                option.textContent = country;
-                select.appendChild(option);
+    axios.get(`${API_URL}/api/country_names`)
+        .then(namesRes => {
+            const namesMap = namesRes.data;
+
+            return axios.get(`${API_URL}/api/countries`).then(response => {
+                const select = document.getElementById('country-select');
+                select.innerHTML = '';
+
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = 'Select a country';
+                select.appendChild(defaultOption);
+
+                response.data.forEach(countryCode => {
+                    const option = document.createElement('option');
+                    option.value = countryCode;
+                    option.textContent = namesMap[countryCode] || countryCode; // fallback
+                    select.appendChild(option);
+                });
             });
         })
         .catch(error => {
@@ -169,8 +197,17 @@ function updateMeanTempYearChart() {
     
     axios.get(`${API_URL}/api/mean_temperature/${startYear}/${endYear}`)
         .then(response => {
-            temperatureChart.data.labels = response.data.years;
-            temperatureChart.data.datasets[0].data = response.data.temperatures;
+            const years = response.data?.years || [];
+            const temps = response.data?.temperatures || [];
+
+            if (years.length === 0 || temps.length === 0) {
+                showNoDataMessage('temperatureChart');
+                return;
+            }
+
+            clearNoDataMessage('temperatureChart');
+            temperatureChart.data.labels = years;
+            temperatureChart.data.datasets[0].data = temps;
             temperatureChart.update();
         })
         .catch(error => {
@@ -192,8 +229,17 @@ function updateCountryTemperatureChart() {
     
     axios.get(`${API_URL}/api/country_temperature/${country}/${startYear}/${endYear}`)
         .then(response => {
-            countryTemperatureChart.data.labels = response.data.years;
-            countryTemperatureChart.data.datasets[0].data = response.data.temperatures;
+            const years = response.data?.years || [];
+            const temps = response.data?.temperatures || [];
+
+            if (years.length === 0 || temps.length === 0) {
+                showNoDataMessage('countryTemperatureChart');
+                return;
+            }
+
+            clearNoDataMessage('countryTemperatureChart');
+            countryTemperatureChart.data.labels = years;
+            countryTemperatureChart.data.datasets[0].data = temps;
             countryTemperatureChart.data.datasets[0].label = `Mean Temperature (${country})`;
             countryTemperatureChart.update();
         })
@@ -205,15 +251,19 @@ function updateCountryTemperatureChart() {
 
 // Load extreme countries data
 function loadExtremeCountries() {
-    axios.get(`${API_URL}/api/extreme_countries_temperatures/1990/2020`)
-        .then(response => renderExtremeCountriesChart(response.data))
+    axios.get(`${API_URL}/api/country_names`)
+        .then(namesRes => {
+            const namesMap = namesRes.data || {};
+            return axios.get(`${API_URL}/api/extreme_countries_temperatures/1990/2020`)
+                .then(response => renderExtremeCountriesChart(response.data, namesMap));
+        })
         .catch(error => {
-            console.error('Error loading extreme countries:', error);
+            console.error('Error loading extreme countries or country names:', error);
         });
 }
 
 // Render extreme countries chart
-function renderExtremeCountriesChart(data) {
+function renderExtremeCountriesChart(data, namesMap) {
     const ctx = document.getElementById('extremeCountriesChart').getContext('2d');
     
     const hotColors = ['#ff0000', '#ff5252', '#ff7b7b'];
@@ -224,7 +274,7 @@ function renderExtremeCountriesChart(data) {
         const color = isHot ? hotColors[i] : coldColors[i - hotColors.length] || '#cccccc';
         
         return {
-            label: country,
+            label: (namesMap && namesMap[country]) ? namesMap[country] : country,
             data: data.data[country].temperatures,
             borderColor: color,
             backgroundColor: color,
