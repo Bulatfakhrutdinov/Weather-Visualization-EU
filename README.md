@@ -83,6 +83,7 @@ Key Folders:
 | **Country-Specific Trends** | Temperature trends for selected country | ![Country Trends](screenshots/mean_temp_country.png) | Chart.js, country endpoint |
 | **Extreme Countries** | Top/bottom 3 countries by temperature | ![Extreme Trends](screenshots/extreme_trends.png) | Chart.js, extreme endpoint |
 | **Heatmap Visualization** | Temperature distribution across Europe | ![Heatmap](screenshots/heatmap.png) | Matplotlib, RBF interpolation |
+| **Difference of temperature Visualization** | Temperature differnce between 2 years across Europe | ![Heatmap](screenshots/delta_temperature.png) | Matplotlib, RBF interpolation |
 
 ### Technical Highlights
 - **Heatmap Generation**:
@@ -100,8 +101,8 @@ Key Folders:
 
 ## Installation via Docker
 ```sh
-git clone https://github.com/Data-Wrangling-and-Visualisation/Weather-Visualization.git
-cd Weather-Visualization
+git clone https://github.com/Bulatfakhrutdinov/Weather-Visualization-EU.git
+cd Weather-Visualization-EU
 
 docker compose up --build -d
 open http://localhost
@@ -116,8 +117,8 @@ open http://localhost
 
 ### Backend Setup
 ```sh
-git clone https://github.com/Data-Wrangling-and-Visualisation/Weather-Visualization.git
-cd Weather-Visualization/backend
+git clone https://github.com/Bulatfakhrutdinov/Weather-Visualization-EU.git
+cd Weather-Visualization-EU/backend
 
 # Create and activate virtual environment
 python3 -m venv venv
